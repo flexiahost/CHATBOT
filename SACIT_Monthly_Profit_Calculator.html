@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Five-year investor profit calculator · v2.9</title>
+<style>
+:root{--navy:#0d3051;--teal:#006e70;--soft:#e8f7f5;--muted:#465e70;--line:#d3e0e8;--blue:#2a62aa}
+*{box-sizing:border-box}
+body{background:#f3f7fa;color:var(--navy);font:15px/1.55 "Segoe UI",Arial,"Noto Sans Sinhala","Iskoola Pota",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+html:lang(si) body{line-height:1.7}
+main,header{max-width:1140px;margin:auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:17px}
+.heading-label{font-size:clamp(14px,3.3vw,21px);letter-spacing:.1px;color:var(--teal);font-weight:900}
+b,strong,h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,3vw,30px);line-height:1.47;letter-spacing:-.4px;margin-bottom:5px}
+h2{font-size:18px;line-height:1.6;margin-bottom:8px}
+p{color:var(--muted)}
+button,select,input{font:inherit;color:inherit;background:white;min-height:42px;border:1px solid #9fb6c8;border-radius:7px;padding:7px 12px}
+button,select{cursor:pointer;font-weight:600}
+button:hover,select:hover{background:var(--soft)}
+:focus-visible{outline:3px solid #ed9f37;outline-offset:3px}
+.lang{font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(280px,32%) 1fr;gap:20px;align-items:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:13px;padding:21px;margin-bottom:18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.pills button{font-size:14px;flex:1 1 auto}
+.pills button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.entry{margin-top:17px}
+label,.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+label{font-size:14px;font-weight:600}
+output{font-size:19px;font-weight:700;color:var(--teal)}
+small,.small{font-size:13px;color:var(--muted);display:block}
+input{width:100%}
+input[type=number]{font-size:19px;font-weight:700;padding:8px 12px;margin:6px 0}
+input:invalid{border-color:#b9401c}
+input[type=range]{accent-color:var(--teal);padding:0;min-height:26px;display:block;margin:4px 0 7px;cursor:pointer}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0 13px}
+#metrics{margin:0 0 20px}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.period{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:9px 12px;padding:20px 23px 21px;border-radius:13px;background:var(--navy);color:#fff;font-variant-numeric:tabular-nums}
+.period.year{background:linear-gradient(112deg,#006263,#007573)}
+.period h2{margin:0;grid-column:1/-1;font-size:16px;font-weight:600;color:#dcefff;line-height:1.5}
+.period.year h2{color:#d6fff5}
+.amount{display:flex;align-items:baseline;gap:7px;white-space:nowrap;font-size:clamp(23px,3vw,35px);letter-spacing:-.025em;line-height:1.22;font-weight:700}
+.unit{font-weight:600;font-size:14px;letter-spacing:.02em}
+.period .percent{justify-self:start;display:inline-block;padding:4px 12px;border-radius:8px;line-height:1.4;font-size:clamp(19px,2vw,24px);font-weight:700;background:#dceefe;color:#11385b}
+.year .percent{background:#c7fff0;color:#005350}
+.comparison-note{margin:8px 2px 0;font-size:13px;color:var(--muted)}
+#metrics.invalid{background:#fff0db;color:#7d3412;padding:13px 16px;border-radius:10px}
+tfoot .annual-row td{color:#fff;background:var(--teal);font-weight:700}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{text-align:right;font-size:14px;padding:7px 8px;border-bottom:1px solid #e2ebf0}
+th{font-size:13px;font-weight:600;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+tbody td:nth-child(4){font-weight:650;color:var(--teal)}
+tfoot td{background:var(--soft);font-weight:700;border-bottom:0}
+td:last-child{width:29%}
+.bar{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.track{background:#e6eff5;flex:1;height:8px;position:relative;border-radius:2px;min-width:20px}
+.fill{display:block;height:100%;background:var(--teal);border-radius:2px}
+.mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#b2620a}
+.num{min-width:53px}
+.legend{display:inline-block;height:11px;border-left:2px solid #b2620a;margin:0 5px -1px 0}
+.row{border-bottom:1px solid #e2ebf0;padding:7px 0;font-size:14px}
+.row b{text-align:right;white-space:nowrap}
+.row.result{font-weight:650;color:var(--teal);border:0;padding:11px;background:var(--soft)}
+.row.grand{color:#fff;background:var(--navy);border:0;margin:7px 0 11px;border-radius:6px;padding:11px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.heading h2{margin:0}
+select{font-size:14px;background:#f4f9fc}
+.info{padding:18px 20px;background:#e7eff5;border:0}
+.info p+p{margin-top:11px}
+.info p{font-size:14px}
+footer{text-align:center;padding:3px 0 26px;font-size:12px;color:var(--muted)}
+#err,#churnErr{color:#a03816}
+[hidden]{display:none!important}
+.wrap>*{min-width:0}
+@media(max-width:980px){
+ .period{padding:17px;grid-template-columns:minmax(0,1fr);gap:9px}
+ .period .percent{font-size:21px}
+ .amount{font-size:clamp(22px,4.15vw,32px)}
+}
+@media(max-width:850px){
+ .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+ .left,.right{display:contents}.config{order:2}.months{order:3}.details{order:4}.info{order:5}
+ .entries{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.config h2{margin:0}
+}
+@media(max-width:619px){
+ .period{grid-template-rows:1fr auto auto;align-items:end;padding:13px;gap:8px}
+ .comparison{gap:10px}
+ .period h2{font-size:14px;align-self:start}
+ .amount{flex-direction:column;align-items:flex-start;gap:2px;font-size:clamp(15px,4.65vw,27px)}
+ .unit{font-size:12px}
+ .period .percent{font-size:18px;padding:3px 10px}
+ .comparison-note{font-size:12px}
+}
+@media(max-width:575px){
+ body{font-size:14px}main,header{padding-left:13px;padding-right:13px}
+ .box{padding:15px;margin-bottom:13px}.pills{gap:6px;display:grid;grid-template-columns:1fr 1fr;margin:13px 0}
+ .pills button{font-size:13px;padding:8px}.entries{display:block}.entry{margin-top:13px}
+ .track{display:none}.bar{gap:0}td:last-child{width:22%}td,th{font-size:13px;padding:7px 3px}th{font-size:12px}
+ .legend,.hideSmall{display:none}.info p,.row{font-size:13px}.row{gap:7px}.row b{white-space:normal}
+ .heading h2{font-size:16px}.num{min-width:0}#metrics{margin-bottom:14px}
+}
+@media(max-width:419px){
+ .period{padding:12px 9px;gap:7px}.period h2{font-size:13px}
+ .comparison{gap:8px}.period .percent{font-size:16px}
+ td,th{font-size:12px}
+}
+@media(max-width:345px){.period h2{font-size:12px}.amount{font-size:4.5vw}}
+
+.titlebar,.selectGroup,.churnControls{display:flex;align-items:center;gap:10px}
+.titlebar{flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}
+.titlebar h1{margin-bottom:0}
+.selectGroup{white-space:nowrap}
+#year{color:var(--teal);background:#fff;font-size:16px}
+.churnField{grid-column:1/-1}
+.churnTitle{display:block}
+.churnTitle span{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.churnControls{max-width:270px}
+.churnControls button{font-size:20px;min-width:42px;line-height:1;padding:5px;color:var(--teal)}
+.churnControls button:disabled{opacity:.5;cursor:default}
+.churnControls input{min-width:0;text-align:center}
+.churnControls span{font-size:17px;font-weight:700}
+.flow{font-size:14px;background:var(--soft);border-radius:6px;color:var(--teal);padding:10px 12px;margin:0 0 9px;font-weight:600}
+td:last-child{width:25%}
+th{line-height:1.5}
+tbody td{white-space:nowrap}
+@media(min-width:981px) and (max-width:1060px){.period{padding:17px}.period .percent{padding:4px 8px}.amount{font-size:27px}}
+@media(max-width:980px) and (min-width:620px){.amount{font-size:clamp(20px,3.75vw,32px)}}
+@media(max-width:575px){td:last-child{width:auto}td,th{padding:8px 3px}th{font-size:11px}td{font-size:12px}.months{padding:14px 10px}.titlebar{gap:5px}}
+@media(max-width:390px){.months{padding:14px 8px}td,th{font-size:11px;padding:8px 2px}th{overflow-wrap:anywhere}.row b{white-space:nowrap}.row span{overflow-wrap:anywhere}.amount{font-size:4.25vw}.period{min-width:0}.period h2{overflow-wrap:anywhere}}
+@media print{
+ .churnControls button{display:none}
+ body{background:#fff}header,main{padding:0}.pills,.lang,input[type=range]{display:none}
+ .box,.comparison{break-inside:avoid}.wrap{display:block}
+ .period,.period.year,.row.grand{background:white;color:var(--navy);border:1px solid var(--line)}
+ #metrics *,.annual-row td{color:var(--navy)!important}
+ .period{grid-template-columns:minmax(0,1fr);padding:12px}.amount{font-size:20px}
+ tfoot .annual-row td{background:var(--soft)}
+}
+/* Year-by-year investor view */
+.horizon{--annual:#007376;--monthly:#235783;order:1;min-width:0}
+.horizon .forecast-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 4px}
+.horizon h2{margin:0}
+.horizon .forecast-heading span{font-size:12px;letter-spacing:.04em;font-weight:600;color:var(--muted)}
+.horizon .overview-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.overview-table .years{width:15%}
+.overview-table .avgMoney{width:26%}
+.overview-table .annMoney{width:28%}
+.overview-table .pctCol{width:15.5%}
+.overview-table th,.overview-table td,.overview-table td:last-child{width:auto;text-align:right;font-size:clamp(12.5px,1.2vw,14px);padding:9px 7px;vertical-align:middle;border-bottom:1px solid #dce7ef}
+.overview-table thead th{font-weight:600;font-size:13px;text-align:center;line-height:1.5;border:0;background:var(--navy);color:white;padding:9px 3px;overflow-wrap:anywhere}
+.overview-table thead .monthlyHead{background:var(--monthly)}
+.overview-table thead .annualHead{background:var(--annual)}
+.overview-table thead th:first-child{border-radius:8px 0 0 0}
+.overview-table thead th:last-child{border-radius:0 8px 0 0}
+.overview-table .headUnit{display:block;font-size:11px;color:#d8f5fb}
+.overview-table tbody th{font-weight:600;text-align:center;color:var(--navy);padding:6px 1px;background:#f4f7fb}
+.overview-table tbody td{font-weight:600;white-space:nowrap;color:var(--monthly)}
+.overview-table tbody .annualCell{background:#f1fbfa;color:#065f60}
+.overview-table tbody .rateCell{font-size:13px;color:var(--muted);font-weight:500;padding-left:0}
+.overview-table tbody .is-current>*{background:#e6f2fd;color:var(--navy);font-weight:700}
+.overview-table tbody .is-current .annualCell{background:#cdf1eb;color:#005553}
+.overview-table tbody .is-current th{background:var(--navy);color:#fff}
+.overview-table .mobileRate{display:none}
+.horizon .period-mini{display:none}
+.horizon .graph-figure{margin:19px 0 0;padding:17px 0 0;border-top:1px solid var(--line)}
+.horizon .graph-controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.horizon h3{font-size:16px;font-weight:650;line-height:1.45}
+.horizon .switch{display:inline-flex;background:#edf3f6;border:1px solid #d6e3eb;gap:2px;padding:3px;border-radius:9px}
+.horizon .switch button{font-size:13px;min-height:33px;border:0;padding:5px 13px;color:var(--muted);background:transparent;line-height:1.45}
+.horizon .switch button:hover{background:white}
+.horizon .switch button[aria-pressed=true]{color:#fff;background:var(--annual)}
+.horizon .switch .monthlyMode[aria-pressed=true]{background:var(--monthly)}
+.horizon .graph-caption{margin-top:7px;font-size:12px;line-height:1.55}
+.horizon .barset{--bar-color:var(--annual);--tint:#83c9c2;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;isolation:isolate}
+.horizon .barset.monthly-bars{--bar-color:var(--monthly);--tint:#93bada}
+.horizon .barset:before{content:"";position:absolute;inset:0 0 32px;z-index:-1;background:linear-gradient(to top,#e5edf2 1px,transparent 1px) 0 bottom / 100% 25%;border-bottom:1px solid #9cb4c8}
+.horizon .column{display:grid;grid-template-rows:185px 32px;min-width:0;padding:0;gap:0;border:0;border-radius:5px;background:transparent;text-align:center;line-height:1.4;position:relative}
+.horizon .column:hover{background:#ecf4f875}
+.horizon .column-inner{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.horizon .column-bar{display:block;width:52%;max-width:58px;height:var(--height);background:var(--tint);border-radius:5px 5px 0 0}
+.horizon .column[aria-pressed=true] .column-bar,.horizon .column:hover .column-bar{background:var(--bar-color)}
+.horizon .column-lbl{display:flex;flex-direction:column;align-items:center;gap:1px;position:absolute;bottom:calc(var(--height) + 6px);width:100%;font-size:13px;white-space:nowrap;color:var(--navy);line-height:1.35}
+.horizon .column-pct{font-size:12px;color:var(--muted);font-weight:500}
+.horizon .column-year{align-self:end;justify-self:center;color:var(--muted);font-size:13px;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.horizon .column[aria-pressed=true] .column-year{color:#fff;background:var(--bar-color)}
+.horizon .column[aria-pressed=true] .column-pct{font-weight:700;color:var(--bar-color)}
+.horizon .fiveTotal{margin:14px 0 0;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;border-radius:7px;font-size:14px;background:#ebf4fa;color:var(--navy)}
+.horizon .fiveTotal strong{font-size:17px}
+.horizon .footnote{margin:7px 0 0;font-size:12px;line-height:1.55}
+@media(min-width:851px) and (max-width:990px){
+ .horizon{padding:15px}.overview-table tbody .rateCell{font-size:12px}
+ .overview-table thead th{font-size:12px}.horizon .column-lbl{font-size:12px}
+}
+@media(max-width:620px){
+ .horizon{padding:15px 11px}
+ .horizon h2{font-size:17px}
+ .horizon .forecast-heading span{font-size:11px}
+ .horizon .switch button{min-height:36px;font-size:12.5px;padding:5px 10px}
+ .overview-table thead th{font-size:12px}
+ .overview-table .pctCol,.overview-table tbody .rateCell{display:none}
+ .overview-table .years{width:18%}.overview-table .avgMoney{width:39%}.overview-table .annMoney{width:43%}
+ .overview-table .mobileRate{display:block;font-size:12px;font-weight:500}
+ .overview-table tbody th,.overview-table tbody td{font-size:13px;padding:6px 5px}
+ .horizon .column{grid-template-rows:150px 32px}
+ .horizon .column-year{font-size:12px;padding:3px 5px}
+ .horizon .column-lbl{font-size:11px}
+ .horizon .column-pct{font-size:11px}
+}
+@media(max-width:500px){
+ .horizon .period-mini{display:inline}.horizon .period-long{display:none}
+ .horizon .column-amount,.horizon .desktop-desc{display:none}
+ .horizon .column-pct{color:var(--navy);font-weight:650;font-size:clamp(10px,3vw,13px)}
+ .horizon .column-year{font-size:12px}
+ .horizon .column{grid-template-rows:133px 32px}
+ .horizon .fiveTotal{font-size:13px}.horizon .fiveTotal strong{font-size:15px}
+}
+@media(max-width:370px){
+ .horizon{padding:13px 8px}
+ .overview-table tbody th,.overview-table tbody td{font-size:11.7px;padding:6px 3px}
+ .overview-table thead th,.overview-table .mobileRate{font-size:11px}
+}
+@media print{
+ .horizon{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .horizon .switch button[aria-pressed=false],.horizon .click-hint{display:none}
+ .horizon .column-bar{border:1px solid var(--bar-color)}
+ .overview-table thead th,.horizon .column[aria-pressed=true] .column-year,.horizon .switch button[aria-pressed=true],.overview-table tbody .is-current th{color:var(--navy);background:#dbf1ef}
+}
+@media(max-width:620px){
+ .overview-table colgroup,.overview-table thead .rateCell{display:none}
+ .overview-table thead .mobileRate{display:inline;font-size:inherit}
+ .overview-table thead th:first-child{width:18%}
+ .overview-table thead th:nth-child(2){width:39%}
+ .overview-table thead th:nth-child(4){width:43%;border-radius:0 8px 0 0}
+}
+.horizon .column{align-items:stretch;grid-template-columns:minmax(0,1fr)}
+.horizon .column-inner{min-width:0;align-self:stretch}
+.horizon .column-year{max-width:100%}
+@media(max-width:370px){.horizon .column-year{font-size:11px;padding:3px}}
+@media print{.overview-table thead .headUnit{color:var(--navy)}}
+/* Keep the selected period and the two different returns explicit. */
+.overview-table .rowRange{display:block;line-height:1.35;font-size:11px;font-weight:500;color:var(--muted)}
+.overview-table tbody .is-current>*,.overview-table tbody .is-current .annualCell{background:#0d4964;color:white;font-weight:700}
+.overview-table tbody .is-current th{background:#0d4964}
+.overview-table tbody .is-current .rowRange,.overview-table tbody .is-current .mobileRate{color:#d4f8fc}
+.months .rangeHeading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;margin-bottom:9px}
+.months .rangeHeading h2{margin-bottom:0}
+.months .rangeBadge{display:inline-flex;background:#e1f1f7;padding:4px 10px;font-size:13px;font-weight:600;color:#17466d;border-radius:6px}
+.months tfoot th,.months tfoot td{font-size:14px;background:#e7f1fc;color:#163f62;font-weight:700;vertical-align:middle;border:0;padding:10px 8px}
+.months tfoot .annual-row>*{background:var(--teal);color:white}
+.months tfoot th{text-align:left}
+.months tfoot td{white-space:nowrap}
+.months tfoot .periodStart{color:inherit}
+.overview-table .selected-hint{font-size:13px}
+@media(max-width:620px){
+ .months tfoot th,.months tfoot td{font-size:12px;padding:8px 3px}
+ .months tfoot .periodStart{display:block}
+ .months tfoot .periodDivider{display:none}
+ .overview-table .rowRange{font-size:10px}
+}
+@media(max-width:390px){
+ .months tfoot th,.months tfoot td{font-size:11px;padding:8px 2px}
+}
+@media print{
+ .overview-table tbody .is-current>*,.overview-table tbody .is-current .annualCell,.overview-table tbody .is-current th,.months tfoot .annual-row>*{background:#d6eef3;color:var(--navy)}
+ .overview-table tbody .is-current .rowRange,.overview-table tbody .is-current .mobileRate{color:var(--navy)}
+}
+.overview-table tbody .is-current>*{background:#163f6a}
+.overview-table tbody .is-current th,.overview-table tbody .is-current .annualCell{background:#006f75}
+.months tfoot .average-row>*{background:#163f6a;color:white}
+.months tfoot .annual-row>*{background:#006f75;color:white}
+@media print{.overview-table tbody .is-current>*,.overview-table tbody .is-current th,.overview-table tbody .is-current .annualCell,.months tfoot .average-row>*,.months tfoot .annual-row>*{background:#d6eef3;color:var(--navy)}}
+/* Per-company fees and package assumptions */
+.mixBox{grid-column:1/-1;min-width:0}
+.inputErr{color:#a03816}
+.mix{background:#f1f6fa;border-radius:8px;margin-top:12px;padding:10px}
+.mix summary{cursor:pointer;font-size:13px;font-weight:600;color:#135379;line-height:1.5}
+.mix th,.mix td,.mix td:last-child{padding:7px 2px;font-size:12px;width:auto}
+.mix th{font-weight:600}
+.mix tfoot th{background:var(--soft);color:var(--teal)}
+.mix small{font-size:12px}
+.feeSummary{display:flex;gap:3px 24px;flex-wrap:wrap;margin:11px 2px 0;font-size:14px;color:var(--muted)}
+.feeSummary b{color:var(--navy);white-space:nowrap;margin-left:4px}
+.months,.details{overflow-x:auto}
+.left,.right,.entry{min-width:0}
+.overview-table.large tbody td{font-size:12px;letter-spacing:-.02em;padding-left:2px;padding-right:4px}
+.period.large{grid-template-columns:1fr}
+.period.large .amount{font-size:clamp(21px,3vw,31px)}
+.period.large .percent{font-size:19px}
+@media(min-width:851px) and (max-width:930px){
+ .config{padding:15px}.mix{padding:8px}.mix th,.mix td,.mix td:last-child{font-size:11px}
+}
+@media(max-width:850px){
+ .feeEntry{display:flex;flex-direction:column;justify-content:flex-end}
+}
+@media(max-width:620px){
+ .period.large .amount{font-size:clamp(13px,4vw,24px)}
+ .period.large .percent{font-size:clamp(13px,4vw,18px);padding:3px 7px}
+ .feeSummary{font-size:13px}
+}
+@media(max-width:390px){
+ .period.large .amount{font-size:3.65vw}
+ .overview-table.large tbody td{font-size:clamp(10px,3.1vw,12px)}
+ .mix{padding:8px}
+ .mix th,.mix td,.mix td:last-child{font-size:11px}
+ .horizon .column-pct{font-size:clamp(9px,2.7vw,11px)}
+ .selectGroup{max-width:100%;white-space:normal}
+ .selectGroup select{min-width:0;max-width:100%;font-size:14px}
+}
+@media print{.period.large .amount{font-size:18px}.mix:not([open]){display:none}}
+/* Edit all six spending assumptions together, with subtotals for the selected year. */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cost-panel{padding:17px 21px 15px}
+.cost-head,.cost-total,.cost-sub{display:flex;align-items:center;justify-content:space-between;gap:5px 14px;flex-wrap:wrap}
+.cost-head{margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cost-head h2{margin:0}
+#resetCosts{background:#f4f9fc;border-color:#bdd1dd;font-size:13px;color:var(--teal);min-height:35px;padding:6px 13px}
+#resetCosts:hover{background:var(--soft);border-color:var(--teal)}
+.cost-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.cost-grid fieldset{border:0;min-width:0;margin:0;padding:0 18px}
+.cost-grid fieldset:first-child{padding-left:0}
+.cost-grid fieldset:last-child{padding-right:0}
+.cost-grid fieldset+fieldset{border-left:1px solid var(--line)}
+.cost-grid legend{color:var(--teal);font-size:14px;line-height:1.55;font-weight:700;padding:0 0 9px;max-width:100%}
+.cost-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(135px,46%);gap:4px 10px;align-items:center;margin-bottom:10px}
+.cost-field label{display:block;line-height:1.48;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.cost-input{position:relative;min-width:0}
+.cost-input input[type=number]{margin:0;font-size:16px;font-weight:650;padding:7px 36px 7px 9px;min-width:0;min-height:40px;appearance:textfield;-moz-appearance:textfield;line-height:1.5;background:#fbfdff;text-align:right}
+.cost-input input::-webkit-inner-spin-button,.cost-input input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.cost-input input:focus{background:white;border-color:var(--teal)}
+.cost-input input[aria-invalid=true]{border-color:#b9401c;background:#fff7f4}
+.cost-input span{font-size:11px;color:var(--muted);position:absolute;top:50%;transform:translateY(-50%);right:8px;line-height:1.5;font-weight:600;pointer-events:none}
+.cost-field .inputErr{grid-column:1/-1;font-size:12px}
+.cost-sub{color:var(--muted);font-size:12px;border-top:1px solid #e1ebf0;padding:9px 0 0;min-height:29px}
+.cost-sub strong{font-size:13px;color:var(--navy);font-weight:650;overflow-wrap:anywhere}
+.cost-total{margin:13px 0 9px;padding:9px 13px;border-radius:7px;background:#e5f5f3;color:#00585d;font-weight:600;font-size:14px}
+.cost-total strong{font-size:17px}
+.cost-note{font-size:12.5px;line-height:1.55}
+.cost-sub:empty,.cost-total:empty{visibility:hidden}
+.cost-total:empty{min-height:44px}
+.cost-hint{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.cost-hint h3{font-size:14px;margin:0 0 3px}
+.cost-hint .row{font-size:13px}
+.cost-hint .row:last-of-type{border-bottom:none}
+.cost-hint .loss{color:#a33913}
+.cost-hint small{font-size:12px}
+.row small{font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+.row span{min-width:0}
+@media(min-width:901px) and (max-width:1080px){
+ .cost-panel{padding:15px}
+ .cost-grid fieldset{padding-inline:12px}
+ .cost-field{grid-template-columns:minmax(0,1fr) 135px;column-gap:7px}
+ .cost-field label{font-size:12.5px}
+ .cost-grid legend{font-size:13px}
+}
+@media(max-width:900px){
+ .cost-grid{display:block}
+ .cost-grid fieldset,.cost-grid fieldset:first-child,.cost-grid fieldset:last-child{border:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ .cost-grid fieldset+fieldset{border:0;margin-top:15px}
+ .cost-grid legend{font-size:14px}
+ .cost-sub{grid-column:1/-1;padding:5px 0 0;min-height:26px}
+ .cost-field{align-content:end;margin-bottom:8px}
+}
+@media(max-width:720px){
+ .cost-field{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:5px;min-width:0}
+ .cost-field label{font-size:13px}
+ .cost-input input[type=number]{min-height:42px}
+}
+@media(max-width:575px){
+ .cost-panel{padding:14px}
+ .cost-head{gap:8px 10px;margin-bottom:12px}
+ .cost-head h2{font-size:16px}
+ #resetCosts{font-size:12px;padding:5px 9px}
+ .cost-grid fieldset,.cost-grid fieldset:first-child,.cost-grid fieldset:last-child{column-gap:10px}
+ .cost-field label{font-size:12.5px}
+ .cost-total{padding:9px 11px;font-size:13px}
+ .cost-total strong{font-size:16px}.cost-note{font-size:12px}
+ .cost-input input[type=number]{padding:7px 32px 7px 5px}
+ .cost-input span{right:6px}
+}
+@media(max-width:360px){
+ .cost-grid fieldset,.cost-grid fieldset:first-child,.cost-grid fieldset:last-child{display:block}
+ .cost-field{display:grid;grid-template-columns:minmax(0,1fr) 129px}
+ .cost-field label{font-size:12px}
+}
+@media print{
+ #resetCosts{display:none}.cost-panel{break-inside:avoid;padding:12px}
+ .cost-grid fieldset+fieldset{margin-top:9px}
+ .cost-input input[type=number]{font-size:13px;min-height:29px}
+}
+</style>
+</head>
+<body>
+<header><div class="heading-label" id="headingLabel">ආයෝජන ගණකය</div><button type="button" class="lang" id="lang">English</button></header>
+<main id="app"></main>
+<noscript>This calculator needs JavaScript enabled in your browser.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=(v,n=0)=>(v||0).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}),pct=x=>fmt(x,2)+'%',round=x=>Math.round(x*1e6)/1e6;
+// Model a whole-rupee price, a cost entered to the cent and a rate entered to a basis point.
+// Calculate on 1/10,000 LKR before allowances and 1/1,000,000 LKR afterwards.
+// BigInt keeps 60-month totals, cash, loss carry and allocation exact before display.
+const costDefaults=Object.freeze({
+ setupCost:8075,serviceCost:3420,setupMarketingRate:19,monthlyMarketingRate:9.5,
+ fixedCost:237500,blockCost:95000
+});
+const costKeys=Object.keys(costDefaults);
+const rateFields=new Set(['setupMarketingRate','monthlyMarketingRate']);
+const costLimit=id=>rateFields.has(id)?100:(id==='fixedCost'||id==='blockCost'?100000000:1000000);
+const defaults={amt:2000000,sales:15,churn:1.5,month:24,year:2,setupFee:36000,monthlyFee:11990,...costDefaults};
+let en=false,state={...defaults};
+const t=(si,eng)=>en?eng:si, money=(x,n=0)=>t('රු. ','LKR ')+fmt(x,n);
+const modes=[14,15,16];
+const rateLabel=x=>x.toLocaleString('en-US',{maximumFractionDigits:2})+'%';
+const costLabel=x=>money(x,Number.isInteger(x)?0:2);
+function divideExact(n,d){
+ return Number(n/d)+Number(n%d)/Number(d);
+}
+function payment(units,investment,periods=1){
+ return divideExact(BigInt(units)*BigInt(investment),5000000000000n*BigInt(periods));
+}
+function poolSum(rows){return rows.reduce((total,r)=>total+BigInt(r.poolUnits),0n)}
+function returnsFor(rows,amt){
+ const units=poolSum(rows);
+ return {total:payment(units,amt),monthly:payment(units,amt,12),annualRate:divideExact(units,50000000000n),monthlyRate:divideExact(units,600000000000n)};
+}
+function compute(inputs={}){
+ const {amt,sales,churn,year,setupFee,monthlyFee,setupCost,serviceCost,setupMarketingRate,monthlyMarketingRate,fixedCost,blockCost}={...defaults,...inputs};
+ const share=.4*amt/2000000,perThousand=Math.round(churn*10);
+ const hundredths=n=>Math.round(n*100);
+ const setupBps=hundredths(setupMarketingRate),monthlyBps=hundredths(monthlyMarketingRate);
+ let count=0,frac=0,loss5=0n,peak=0,cash6=2000000000000n,gap=0,fullGap=0;
+ const rows=[];
+ for(let m=1;m<=60;m++){
+  const won=m===4?1:m>4?sales:0,opening=count;
+  frac+=opening*perThousand;
+  const cancelled=Math.floor(frac/1000);frac%=1000;
+  count=opening-cancelled+won;
+  const setup=won*setupFee,subs=count*monthlyFee;
+  const sm4=setup*setupBps,mm4=subs*monthlyBps;
+  const onboardCents=won*hundredths(setupCost),serviceCents=count*hundredths(serviceCost);
+  const blocks=Math.max(0,Math.ceil(count/25)-1);
+  const baseCents=m>=4?hundredths(fixedCost):0,extraCents=m>=4?blocks*hundredths(blockCost):0;
+  const fixedCents=baseCents+extraCents;
+  const leftSetup4=setup*10000-onboardCents*100-sm4,leftSub4=subs*10000-serviceCents*100-mm4;
+  const left4=leftSetup4+leftSub4,profit4=left4-fixedCents*100;
+  const reserve5=Math.max(0,profit4)*2,net5=BigInt(profit4*10-reserve5);
+  const used5=net5<0n?0n:net5<loss5?net5:loss5;
+  const available5=net5>loss5?net5-loss5:0n;
+  loss5=net5<loss5?loss5-net5:0n;peak=Math.max(peak,divideExact(loss5,100000n));
+  // net5 is a multiple of 8 for a profit and of 10 for a loss. After losses,
+  // available5 is still even, so 15% of its value in millionths is exact.
+  const retained6=available5*3n/2n,pool6=available5*10n-retained6,poolUnits=Number(pool6),paid=payment(pool6,amt);
+  // Negative margins reduce profit. Only positive margins allocate a nonzero payout.
+  const n=pool6*BigInt(amt),cents=Number((n+25000000000n)/50000000000n);
+  const setupWeight=BigInt(Math.max(0,leftSetup4)),feeWeight=setupWeight+BigInt(Math.max(0,leftSub4));
+  const setupCents=feeWeight>0n?Number((n*setupWeight+25000000000n*feeWeight)/(50000000000n*feeWeight)):0;
+  const fromSetup=setupCents/100,fromSubs=(cents-setupCents)/100;
+  // The entire development fee is paid in the first three months.
+  const draw6=m<=2?666666670000n:m===3?666666660000n:0n;
+  cash6+=net5*10n-pool6-draw6;
+  const cash=divideExact(cash6,1000000n);
+  if(m<=year*12)gap=Math.max(gap,-cash);
+  fullGap=Math.max(fullGap,-cash);
+  rows.push({m,opening,cancelled,won,count,carry:frac/1000,setup,subs,fromSetup,fromSubs,
+   setupMarketing:sm4/10000,subscriptionMarketing:mm4/10000,marketing:(sm4+mm4)/10000,
+   onboard:onboardCents/100,service:serviceCents/100,blocks,baseFixed:baseCents/100,extraFixed:extraCents/100,fixed:fixedCents/100,
+   left:left4/10000,profit:profit4/10000,reserve:reserve5/1e5,used:divideExact(used5,100000n),loss:divideExact(loss5,100000n),
+   retained:Number(retained6)/1e6,pool:poolUnits/1e6,poolUnits,paid,rate:poolUnits/5e10,cash,draw:Number(draw6)/1e6});
+ }
+ const months=rows.slice((year-1)*12,year*12);
+ const {total:sum,monthly:average,monthlyRate:rate,annualRate:annual}=returnsFor(months,amt);
+ return {rows,months,share,average,rate,sum,peak,gap,fullGap,annual};
+}
+
+// Derive every comparison from the same 60 monthly profit payments as the detail view.
+function annualSummary(rows,investment){
+ return Array.from({length:5},(_,i)=>{
+  const first=i*12;
+  return {year:i+1,...returnsFor(rows.slice(first,first+12),investment)};
+ });
+}
+let chartMode='annual';
+function yearName(n){
+ return t(n+' වැනි වසර','Year '+n);
+}
+function monthRange(n){return (n*12-11)+'–'+(n*12)}
+function monthLabel(n){return t('මාස ','Months ')+monthRange(n)}
+function yearLabel(n){
+ return '<span class="period-long">'+yearName(n)+'</span><span class="period-mini">'+t('වසර '+n,'Year '+n)+'</span>';
+}
+function drawFiveYears(rows){
+ const panel=$('fiveYears'), years=annualSummary(rows,state.amt);
+ const total=payment(poolSum(rows),state.amt),monthly=chartMode==='monthly';
+ const value=y=>monthly?y.monthly:y.total, rate=y=>monthly?y.monthlyRate:y.annualRate;
+ const maximum=Math.max(0,...years.map(value));
+ const unit=t('රු.','LKR');
+ const avgLabel=t('මාසික සාමාන්‍යය','Monthly average'),yearlyLabel=t('වාර්ෂික ලාභය','Yearly profit');
+ const tooltip=y=>yearName(y.year)+' · '+monthLabel(y.year)+' · '+(monthly?avgLabel:yearlyLabel)+' · '+money(value(y),2)+' · '+pct(rate(y));
+ const rowMarkup=years.map(y=>`
+ <tr data-summary-year="${y.year}" class="${y.year===state.year?'is-current':''}">
+  <th scope="row">${yearLabel(y.year)}<span class="rowRange">${monthRange(y.year)}</span></th>
+  <td>${fmt(y.monthly,2)}<span class="mobileRate">${pct(y.monthlyRate)}</span></td>
+  <td class="rateCell">${pct(y.monthlyRate)}</td>
+  <td class="annualCell">${fmt(y.total,2)}<span class="mobileRate">${pct(y.annualRate)}</span></td>
+  <td class="annualCell rateCell">${pct(y.annualRate)}</td>
+ </tr>`).join('');
+ const graphMarkup=years.map(y=>{
+   const height=maximum>0 ? value(y)/maximum*73 : 0;
+   return `<button type="button" id="barYear${y.year}" data-pick-year="${y.year}" aria-label="${tooltip(y)}" title="${tooltip(y)}" aria-pressed="${state.year===y.year}" class="column" style="--height:${height.toFixed(6)}%">
+    <span class="column-inner" aria-hidden="true">
+      <span class="column-lbl"><span class="column-amount">${value(y)>=1e8?fmt(value(y)/1e6,1)+t(' මි.','m'):fmt(value(y))}</span><span class="column-pct">${pct(rate(y))}</span></span>
+      <span class="column-bar"></span>
+    </span>
+    <span class="column-year">${yearLabel(y.year)}</span></button>`;
+ }).join('');
+ const monthChoice=t('මාසික සාමාන්‍යය','Monthly average'),yearChoice=t('වාර්ෂික ලාභය','Yearly profit');
+ const focused=document.activeElement?.id;
+ panel.innerHTML=`
+ <div class="forecast-heading"><h2 id="allYearsTitle">${t('වසර පහේ ලාභය','Five-year profit forecast')}</h2><span>${t('වසර 1–5','Years 1–5')} &nbsp; / &nbsp; ${unit}</span></div>
+ <small id="allYearsNote"><strong>${yearName(state.year)} · ${monthLabel(state.year)}</strong> — ${t('තද පාටින් පෙන්වන්නේ තෝරාගත් වසරයි. වාර්ෂික එකතුව 12න් බෙදූ විට මාසික සාමාන්‍යය ලැබෙනවා. ගෙවීම් නැති මාසත් ඇතුළත්.','The dark row matches the year selected above. Divide its yearly total by 12 to get the monthly average, including months with no payment.')}</small>
+ <table class="overview-table${years.some(y=>y.total>=1e8||y.annualRate>=1000)?' large':''}" aria-labelledby="allYearsTitle" aria-describedby="allYearsNote">
+  <colgroup><col class="years"><col class="avgMoney"><col class="pctCol"><col class="annMoney"><col class="pctCol"></colgroup>
+  <thead><tr><th scope="col">${t('වසර','Year')}<span class="headUnit">${t('මාස','Months')}</span></th>
+   <th scope="col" class="monthlyHead">${avgLabel}<span class="headUnit">${unit}<span class="mobileRate"> / %</span></span></th>
+   <th scope="col" class="monthlyHead rateCell" aria-label="${t('මාසික ප්‍රතිශතය','Average monthly return')}">${t('මාසික','Monthly')}<span class="headUnit">%</span></th>
+   <th scope="col" class="annualHead">${yearlyLabel}<span class="headUnit">${unit}<span class="mobileRate"> / %</span></span></th>
+   <th scope="col" class="annualHead rateCell" aria-label="${t('වාර්ෂික ප්‍රතිශතය','Annual return')}">${t('වාර්ෂික','Yearly')}<span class="headUnit">%</span></th>
+  </tr></thead>
+  <tbody>${rowMarkup}</tbody>
+ </table>
+ <div class="fiveTotal"><span>${t('අවුරුදු පහේ මුළු ලාභය','Total profit over five years')}</span><strong>${money(total,2)}</strong></div>
+ <figure class="graph-figure" aria-labelledby="trendHeading">
+   <div class="graph-controls"><h3 id="trendHeading">${t('වසර අනුව ලාභය','Profit by year')}</h3>
+   <div class="switch" role="group" aria-label="${t('ප්‍රස්ථාරයේ පෙන්වන්නේ','Graph measure')}">
+    <button type="button" id="graphAnnual" aria-pressed="${!monthly}">${yearChoice}</button>
+    <button type="button" id="graphMonthly" class="monthlyMode" aria-pressed="${monthly}">${monthChoice}</button>
+   </div></div>
+   <figcaption class="graph-caption"><span class="desktop-desc">${t('මුදල් රුපියල්වලින්. ','Amounts are in LKR. ')}</span><span class="click-hint">${t('මාසික ගෙවීම් බලන්න ප්‍රස්ථාරයේ වසරක් තෝරන්න.','Select a year in the chart to see its monthly payments.')}</span></figcaption>
+   <div class="barset ${monthly?'monthly-bars':''}">${graphMarkup}</div>
+ </figure>
+ ${maximum===0?'<p class="footnote">'+t('මේ අගයන් අනුව වසර පහ තුළ බෙදිය හැකි ලාභයක් නැහැ.','These assumptions leave no profit to share over the five years.')+'</p>':''}
+ <p class="footnote">${t('එකතු කිරීමට පෙර අගයන් වට කරන්නේ නැහැ. මේ ගණන් ඇස්තමේන්තු පමණයි.','Totals use unrounded payments. Actual profits can vary.')}</p>`;
+ for(const mode of ['Annual','Monthly']){
+  $('graph'+mode).onclick=()=>{chartMode=mode.toLowerCase();drawFiveYears(rows)};
+ }
+ for(const entry of years){
+  $('barYear'+entry.year).onclick=()=>{$('year').value=String(entry.year);$('year').onchange()};
+ }
+ if(focused&&/^(?:graph(?:Annual|Monthly)|barYear[1-5])$/.test(focused)) $(focused).focus({preventScroll:true});
+}
+
+function costEditor(){
+ const unit=t('රු.','LKR');
+ function field(id,label){
+  const rate=rateFields.has(id),limit=costLimit(id),suffix=rate?'%':unit;
+  const validationText=rate?t('0 සිට 100 දක්වා ප්‍රතිශතයක් යොදන්න. දශම ස්ථාන දෙකක් දක්වා භාවිත කළ හැකියි.','Enter 0 to 100, with up to two decimal places.'):
+   t('රු. 0 සිට '+fmt(limit)+' දක්වා අගයක් යොදන්න. දශම ස්ථාන දෙකක් දක්වා භාවිත කළ හැකියි.','Enter LKR 0 to '+fmt(limit)+', with up to two decimal places.');
+  return '<div class="cost-field"><label for="'+id+'">'+label+'<span class="sr-only"> ('+suffix+')</span></label>'+
+   '<div class="cost-input"><input required type="number" id="'+id+'" min="0" max="'+limit+'" step="0.01" value="'+state[id]+'" inputmode="decimal" aria-describedby="'+id+'Err"><span aria-hidden="true">'+suffix+'</span></div>'+
+   '<small class="inputErr" id="'+id+'Err" hidden>'+validationText+'</small></div>';
+ }
+ const group=(name,inputs,result)=>'<fieldset><legend>'+name+'</legend>'+inputs+'<div class="cost-sub" id="'+result+'"></div></fieldset>';
+ return '<section class="box cost-panel" id="costPanel" aria-labelledby="costTitle">'+
+ '<div class="cost-head"><h2 id="costTitle">'+t('මෙහෙයුම් හා අලෙවිකරණ වියදම්','Operating and marketing costs')+'</h2>'+
+ '<button type="button" id="resetCosts">'+t('වියදම් පමණක් මුල් අගයන්ට','Reset costs only')+'</button></div>'+
+ '<div class="cost-grid">'+
+ group(t('සමාගමකට සෘජු වියදම්','Direct costs per company'),
+  field('setupCost',t('එක් වරක් සැකසුම් වියදම','Average setup cost · once'))+
+  field('serviceCost',t('මාසික සේවා වියදම','Monthly service cost')),'directSubtotal')+
+ group(t('අලෙවිකරණයට වෙන් කරන ප්‍රතිශතය','Marketing rates'),
+  field('setupMarketingRate',t('සැකසුම් ගාස්තුවෙන්','On setup fees'))+
+  field('monthlyMarketingRate',t('මාසික ගාස්තුවෙන්','On subscriptions')),'marketingSubtotal')+
+ group(t('ස්ථාවර මාසික මෙහෙයුම් වියදම්','Fixed monthly operating costs'),
+  field('fixedCost',t('මුල් සමාගම් 25 දක්වා','Base · first 25 companies'))+
+  field('blockCost',t('ඊළඟ සමාගම් 25 බැගින්','Each extra group of 25')),'fixedSubtotal')+
+ '</div><div class="cost-total" id="costTotal" aria-live="polite"></div>'+
+ '<small class="cost-note">'+t('පොදු වියදම 4 වැනි මාසයේ සිට අදාළයි. සමාගම් 26, 51, 76 ආදී සීමාවලදී තවත් කාණ්ඩයක් එකතු වේ. ස්ථාවර මුදල පමණක් ගන්න නම් අමතර කාණ්ඩයක වියදම 0 කරන්න.','The base cost starts in month 4. Extra groups start at 26, 51, 76 and so on. Set the extra group cost to zero to keep the monthly cost flat.')+'</small></section>';
+}
+function describeCosts(months,year){
+ // The sum of 12 months is calculated at the same precision as the operating model.
+ const sum=(...keys)=>months.reduce((s,r)=>s+keys.reduce((n,k)=>n+Math.round(10000*r[k]),0),0);
+ const totals=[sum('onboard','service'),sum('marketing'),sum('fixed')];
+ const names=['directSubtotal','marketingSubtotal','fixedSubtotal'];
+ names.forEach((id,i)=>{
+  $(id).innerHTML='<span>'+yearName(year)+'</span><strong>'+money(totals[i]/10000,2)+'</strong>';
+ });
+ $('costTotal').innerHTML='<span>'+t(yearName(year)+' · මුළු මෙහෙයුම් හා අලෙවිකරණ වියදම',yearName(year)+' · Total operating and marketing costs')+'</span><strong>'+money(totals.reduce((x,y)=>x+y,0)/10000,2)+'</strong>';
+}
+
+function build(){
+document.documentElement.lang=en?'en':'si';$('lang').textContent=t('English','සිංහල');
+$('headingLabel').textContent=t('ආයෝජන ගණකය','Investment calculator');
+const slider=(id,caption,min,max)=>'<div class="entry"><label for="'+id+'">'+caption+'<output id="'+id+'Val"></output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+state[id]+'"><small id="'+id+'Note"></small></div>';
+$('app').innerHTML=`
+<div class="titlebar"><h1>${t('ඔබේ මාසික සහ වාර්ෂික ලාභය','Your monthly and yearly profit')}</h1>
+<div class="selectGroup"><label for="year">${t('කාලය','Period')}</label><select id="year">${Array.from({length:5},(_,i)=>'<option value="'+(i+1)+'" '+(state.year===i+1?'selected':'')+'>'+yearName(i+1)+' · '+monthLabel(i+1)+'</option>').join('')}</select></div></div>
+<p id="yearNote"></p>
+
+<div class="pills">${modes.map((n,i)=>'<button data-case="'+i+'">'+t('මසකට අලුත් සමාගම් '+n+'ක්',n+' new companies a month')+'</button>').join('')}<button id="reset">${t('සියල්ල මුල් අගයන්ට','Reset all')}</button></div>
+<section id="metrics" aria-live="polite" aria-atomic="true"></section>
+${costEditor()}
+<div class="wrap"><div class="left"><section class="box config">
+<h2>${t('ගණන් වෙනස් කර බලන්න','Try different figures')}</h2><div class="entries">
+<div class="entry"><label for="amt">${t('ඔබ යොදවන මුදල (රු.)','Your investment (LKR)')}</label>
+<input type="number" id="amt" required aria-describedby="err share" min="100000" max="2000000" step="1" inputmode="numeric" value="${state.amt}">
+<small id="err" hidden>${t('100,000 සිට 2,000,000 දක්වා පූර්ණ සංඛ්‍යාවක් ඇතුළත් කරන්න.','Enter a whole number from 100,000 to 2,000,000.')}</small><small id="share"></small></div>
+${slider('sales',t('5 වැනි මාසයේ සිට මසකට අලුත් සමාගම්','New companies per month from month 5'),0,30)}
+<div class="entry feeEntry">
+<label for="setupFee">${t('සමාගමකට සාමාන්‍ය සැකසුම් ගාස්තුව (රු.)','Average setup fee per company (LKR)')}</label>
+<input id="setupFee" type="number" required min="0" max="1000000" step="1" inputmode="numeric" value="${state.setupFee}" aria-describedby="setupFeeErr feeNote">
+<small id="setupFeeErr" class="inputErr" hidden>${t('සැකසුම් ගාස්තුවට 0 සිට 1,000,000 දක්වා පූර්ණ සංඛ්‍යාවක් යොදන්න.','Enter a whole setup fee from 0 to 1,000,000.')}</small>
+</div>
+<div class="entry feeEntry">
+<label for="monthlyFee">${t('සමාගමකට සාමාන්‍ය මාසික ගාස්තුව (රු.)','Average monthly subscription per company (LKR)')}</label>
+<input id="monthlyFee" type="number" required min="0" max="1000000" step="1" inputmode="numeric" value="${state.monthlyFee}" aria-describedby="monthlyFeeErr feeNote">
+<small id="monthlyFeeErr" class="inputErr" hidden>${t('මාසික ගාස්තුවට 0 සිට 1,000,000 දක්වා පූර්ණ සංඛ්‍යාවක් යොදන්න.','Enter a whole monthly fee from 0 to 1,000,000.')}</small>
+</div>
+<div class="mixBox">
+<small id="feeNote">${t('සැකසුම් ගාස්තුව එක් වරක් පමණයි. මාසික ගාස්තුව මුල් මාසයේ සිටම අය කෙරේ.','Setup is billed once. The subscription starts in the first month.')}</small>
+<details class="mix">
+<summary>${t('මුල් ගාස්තු ගණනය කළ ආකාරය','How the starting fees are calculated')}</summary>
+<table aria-label="${t('පැකේජ අනුව මුල් ගාස්තු, රුපියල්වලින්','Starting fees by package in LKR')}">
+<thead><tr><th>${t('පැකේජය','Plan')}</th><th>${t('කොටස','Mix')}</th><th>${t('සැකසුම්','Setup')}</th><th>${t('මාසික','Monthly')}</th></tr></thead>
+<tbody><tr><th scope="row">Starter</th><td>40%</td><td>25,000</td><td>7,490</td></tr>
+<tr><th scope="row">Professional</th><td>50%</td><td>40,000</td><td>11,990</td></tr>
+<tr><th scope="row">Enterprise</th><td>10%</td><td>60,000</td><td>29,990</td></tr></tbody>
+<tfoot><tr><th scope="row">${t('සාමාන්‍යය','Average')}</th><td>100%</td><td>36,000</td><td>11,990</td></tr></tfoot>
+</table>
+<small>${t('සියලු ගාස්තු රුපියල්වලින්. එක් එක් පැකේජයේ ගාස්තුව එහි විකුණුම් ප්‍රතිශතයෙන් ගුණ කර එකතු කළා. ඉහත අගයන් වෙනස් කිරීමෙන් ඇස්තමේන්තුව වෙනස් වේ.','Amounts in LKR. The starting averages weight each plan by its share of sales. The forecast uses the fees you enter above.')}</small>
+</details></div>
+<div class="entry churnField">
+<label for="churn" class="churnTitle">${t('මාසයකට ඉවත් වන සමාගම් ප්‍රතිශතය','Monthly Customer Churn Rate')}<span>${t('Customer Churn Rate','% of customers who leave')}</span></label>
+<div class="churnControls"><button type="button" id="minus" aria-label="${t('0.1කින් අඩු කරන්න','Decrease by 0.1 percentage point')}">−</button>
+<input type="number" inputmode="decimal" id="churn" required min="0" max="100" step="0.1" value="${state.churn}" aria-describedby="churnErr churnNote">
+<span>%</span><button type="button" id="plus" aria-label="${t('0.1කින් වැඩි කරන්න','Increase by 0.1 percentage point')}">+</button></div>
+<small id="churnErr" hidden>${t('0 සිට 100 දක්වා අගයක් ඇතුළත් කරන්න. දශම ස්ථානයක් දක්වා යෙදිය හැකියි.','Enter a number from 0 to 100 with up to one decimal place.')}</small>
+<small id="churnNote">${t('මුල් අගය 1.5%යි. මාසය මුල සමාගම් 200ක් සිටියොත් 200 × 1.5% = 3ක් ඉවත් වේ. අලුත් සමාගම් එකතු කරන්නේ ඉන් පසුවයි.','At the default rate, 200 × 1.5% = 3 cancellations. New companies are added after cancellations.')}</small></div>
+
+</div>
+<div class="cost-hint" id="unitCosts" hidden></div>
+</section><section class="box info"><h2>${t('ගණනයට ගත් කරුණු','How this works')}</h2>
+<p>${t('මුළු ආයෝජනය රු. 2,000,000යි. ඊට මුල් මාස 3ක මෘදුකාංග සංවර්ධන, server සහ මෙහෙයුම් වියදම් ඇතුළත්. ඒවා නැවත අඩු කරන්නේ නැහැ.','The LKR 2,000,000 budget covers development, servers and operations in months 1–3. These costs are counted once.')}</p>
+<p>${t('3 වැනි මාසය අවසන් වන විට මෘදුකාංග සංවර්ධන සමාගමට මුළු රු. 2,000,000ම ගෙවයි. පළමු සහ දෙවැනි මාසවල රු. 666,666.67 බැගින් ද තුන්වැනි මාසයේ රු. 666,666.66ක් ද ගෙවයි.','The developer receives the full LKR 2,000,000 by the end of month 3. The project pays LKR 666,666.67 in each of months 1 and 2 and LKR 666,666.66 in month 3.')}</p>
+<p>${t('මුල් ඇස්තමේන්තුව අනුව 4 වැනි මාසයේ මෙහෙයුම් සඳහා අවශ්‍ය රු. 208,984.05 සමාගම දරයි. ආයෝජකයා අමතර මුදලක් ගෙවිය යුතු නැහැ.','The company covers the LKR 208,984.05 needed for operations in month 4 under the base forecast. The investor’s contribution stays the same.')}<span id="scenarioFunding"></span></p>
+<p>${t('4 වැනි මාසයේ පළමු සමාගම එක් වේ. මාසය මුල සිටින සමාගම් ගණනට ඔබ තෝරන ඉවත්වීමේ ප්‍රතිශතය යොදයි. සම්පූර්ණ සංඛ්‍යාව පමණක් ඉවත් කර දශම කොටස ඊළඟ මාසයට ගෙන යයි.','The first company joins in month 4. The churn rate applies to customers active at the start of each month. Only whole companies leave. Fractional cancellations carry forward.')}</p>
+<p>${t('තෝරාගත් ගාස්තු සහ වියදම් අනුපාත මුළු ඇස්තමේන්තුවටම අදාළ වේ. සියලු ගාස්තු නියමිත මාසයේම ලැබෙන බව උපකල්පනය කරයි.','The selected fees and cost rates apply throughout the forecast. The forecast assumes all customers pay on time.')}</p>
+<p>${t('ව්‍යාපෘතියේ සම්පූර්ණ අයිතිය මෘදුකාංග සංවර්ධන සමාගම සතුයි. සම්පූර්ණ ආයෝජනය වෙනුවෙන් බෙදිය හැකි ලාභයෙන් 40%ක් ආයෝජකයන්ට හිමි වේ. මුල් මුදල වෙනම ආපසු ගෙවන්නේ නැහැ.','The developer owns 100% of the product. The full investment entitles the investor to 40% of the profit available to share. There is no separate repayment of the original investment.')}</p>
+<p>${t('ආයෝජනය අඩු කර බැලුවත් ව්‍යාපෘතියට සම්පූර්ණ රු. 2,000,000 ලැබෙන බව සලකයි. ඔබේ කොටස = 40% × ඔබ යෙදූ මුදල ÷ 2,000,000.','All examples assume the full LKR 2,000,000 is funded. Your share equals 40% × your investment ÷ 2,000,000.')}</p>
+</section></div>
+<div class="right"><section id="fiveYears" class="box horizon" aria-labelledby="allYearsTitle"></section>
+<section class="box months" id="months"></section>
+<section class="box details" id="details"><div class="heading"><h2>${t('ගෙවීම හැදෙන හැටි','How the payment is calculated')}</h2><select aria-label="${t('මාසය','Month')}" id="month">${Array.from({length:60},(_,i)=>'<option value="'+(i+1)+'" '+(state.month===i+1?'selected':'')+'>'+t('මාසය ','Month ')+(i+1)+'</option>').join('')}</select></div><div id="explain"></div></section></div></div>
+<footer>v2.9 &nbsp; · &nbsp; ${t('සාකච්ඡාව සඳහා පමණි. ප්‍රතිලාභ සහතික කර නැහැ.','For discussion. Returns are not guaranteed.')} &nbsp; · &nbsp; 18 December 2026</footer>`;
+document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{$('sales').value=modes[+b.dataset.case];update()});
+$('resetCosts').onclick=()=>{
+ for(const id of costKeys)$(id).value=defaults[id];
+ update();
+};
+$('reset').onclick=()=>{chartMode='annual';for(const id of Object.keys(defaults))$(id).value=defaults[id];update()};
+for(const id of ['amt','sales','churn','setupFee','monthlyFee',...costKeys])$(id).oninput=update;
+$('year').onchange=$('year').oninput=()=>{$('month').value=12*+$('year').value;update()};
+$('month').onchange=$('month').oninput=()=>{$('year').value=Math.ceil(+$('month').value/12);update()};
+function bump(direction){
+ $('churn').value=(Math.max(0,Math.min(1000,Math.round(state.churn*10)+direction))/10).toFixed(1);
+ update();
+}
+$('minus').onclick=()=>bump(-1);$('plus').onclick=()=>bump(1);update();
+}
+function update(){
+const amount=+$('amt').value,lossRate=+$('churn').value;
+const amountOK=$('amt').validity.valid&&Number.isInteger(amount)&&amount>=100000&&amount<=2000000;
+const churnOK=$('churn').value!==''&&$('churn').validity.valid&&lossRate>=0&&lossRate<=100&&Math.abs(lossRate*10-Math.round(lossRate*10))<1e-8;
+const feeFields=['setupFee','monthlyFee'];
+const badFees=feeFields.filter(id=>{
+ const input=$(id),v=+input.value;
+ const ok=input.value!==''&&input.validity.valid&&Number.isInteger(v)&&v>=0&&v<=1000000;
+ $(id+'Err').hidden=ok;
+ input.setAttribute('aria-invalid',String(!ok));
+ if(ok)state[id]=v;
+ return !ok;
+});
+const badCosts=costKeys.filter(id=>{
+ const el=$(id),value=+el.value;
+ const ok=el.value!==''&&el.validity.valid&&Number.isFinite(value)&&value>=0&&value<=costLimit(id)
+   &&Math.abs(value*100-Math.round(value*100))<0.00001;
+ $(id+'Err').hidden=ok;
+ el.setAttribute('aria-invalid',String(!ok));
+ if(ok)state[id]=Math.round(value*100)/100;
+ return !ok;
+});
+const valid=amountOK&&churnOK&&!badFees.length&&!badCosts.length;
+$('unitCosts').hidden=!valid;
+if(!valid){
+ for(const id of ['costTotal','directSubtotal','marketingSubtotal','fixedSubtotal'])$(id).innerHTML='';
+}
+$('err').hidden=amountOK;$('churnErr').hidden=churnOK;
+$('amt').setAttribute('aria-invalid',String(!amountOK));$('churn').setAttribute('aria-invalid',String(!churnOK));
+$('minus').disabled=churnOK&&lossRate<=0;$('plus').disabled=churnOK&&lossRate>=100;
+if(amountOK)state.amt=amount;
+if(churnOK)state.churn=lossRate;
+for(const k of ['sales','month','year'])state[k]=+$(k).value;
+const {amt,sales,month,year,churn}=state,first=year*12-11,last=year*12;
+$('yearNote').textContent=t(`${year} වැනි වසරට ඇතුළත් වන්නේ ආයෝජනය කළ දින සිට මාස ${first}–${last} දක්වා කාලයයි. ගෙවීම් ලාභය හා අතේ ඇති මුදල් මත රඳා පවතී.`,`Year ${year} covers months ${first}–${last} after funding. Payments depend on profit and available cash.`);
+
+document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',modes[+b.dataset.case]===sales));
+$('salesVal').textContent=sales;
+$('salesNote').textContent=t('4 වැනි මාසයේ පළමු සමාගම එක් වේ.','The first company joins in month 4.');
+
+$('fiveYears').hidden=$('months').hidden=$('details').hidden=!valid;
+$('metrics').className=valid?'':'invalid';
+if(!valid){$('scenarioFunding').textContent='';$('share').textContent='';$('metrics').textContent=[amountOK?'':$('err').textContent,churnOK?'':$('churnErr').textContent,...badFees.map(id=>$(id+'Err').textContent),badCosts.length?t('ලකුණු කළ වියදම් නිවැරදි කළ විට ප්‍රතිඵල පෙන්වයි.','Check the highlighted costs to see the updated forecast.'):''].filter(Boolean).join(' ');return}
+const {rows,months,share,average,rate,sum,fullGap,annual}=compute(state);
+drawFiveYears(rows);
+const peakCents=Math.round(fullGap*100);
+const companyCents=20898405;
+$('scenarioFunding').textContent=peakCents>companyCents?t(
+ ` ඔබ තෝරාගත් අගයන් අනුව අවශ්‍ය උපරිම කාරක ප්‍රාග්ධනය ${money(peakCents/100,2)}යි. එය මුල් ඇස්තමේන්තුවට වඩා ${money((peakCents-companyCents)/100,2)}කින් වැඩියි.`,
+ ` With these settings, peak working capital is ${money(peakCents/100,2)}, which is ${money((peakCents-companyCents)/100,2)} above the base amount.`
+):'';
+describeCosts(months,year);
+const netSetup=(state.setupFee*(10000-Math.round(state.setupMarketingRate*100))-Math.round(state.setupCost*100)*100)/10000;
+const netSub=(state.monthlyFee*(10000-Math.round(state.monthlyMarketingRate*100))-Math.round(state.serviceCost*100)*100)/10000;
+const marginRow=(label,val)=>'<div class="row"><span>'+label+'</span><b class="'+(val<0?'loss':'')+'">'+money(val,2)+'</b></div>';
+$('unitCosts').innerHTML='<h3>'+t('සමාගමකින් ඉතිරි වන මුදල','Amount left per company')+'</h3>'+
+  marginRow(t('සැකසුමෙන් එක් වරක්','Once per setup'),netSetup)+
+  marginRow(t('මාසික ගාස්තුවෙන්','Per subscription month'),netSub)+
+  '<small>'+t('සෘජු හා අලෙවිකරණ වියදම් අඩු කර ඇත. මේ ඉතිරියෙන් ස්ථාවර වියදම් ද පියවිය යුතුයි.','After direct costs and marketing. These amounts still need to cover fixed operating costs.')+'</small>';
+$('share').textContent=t('බෙදන ලාභයෙන් ඔබේ කොටස ','Your share of available profit is ')+pct(share*100);
+const resultCard=(kind,period,value,percentage)=>`
+  <article class="period ${kind}${value>=1e8||percentage>=1000?' large':''}" data-period="${kind}">
+    <h2>${period}</h2>
+    <div class="amount"><span class="unit">${t('රු.','LKR')}</span> <span>${fmt(value,2)}</span></div>
+    <strong class="percent">${pct(percentage)}</strong>
+  </article>`;
+$('metrics').innerHTML=`
+<div class="comparison">
+  ${resultCard('month',t('වසර '+year+' · මාසික සාමාන්‍යය','Year '+year+' · Monthly average'),average,rate)}
+  ${resultCard('year',t('වසර '+year+' · වාර්ෂික එකතුව','Year '+year+' · Yearly total'),sum,annual)}
+</div>
+<div class="feeSummary"><span>${t('සමාගමකට සැකසුම් ගාස්තුව','Setup per company')} <b>${money(state.setupFee)}</b></span><span>${t('සමාගමකට මාසික ගාස්තුව','Monthly per company')} <b>${money(state.monthlyFee)}</b></span></div>
+<p class="comparison-note">${t(`ප්‍රතිශත දෙකම ගණනය කළේ ඔබ යෙදූ ${money(amt)}ට සාපේක්ෂවයි. 5 වැනි මාසයේ සිට මසකට අලුත් සමාගම් ${sales}ක් සහ ${fmt(churn,1)}%ක ඉවත් වීමක් සලකා ඇත.`,`Both percentages use your initial investment of ${money(amt)}. The projection uses ${sales} new companies a month from month 5 and ${fmt(churn,1)}% monthly churn.`)}</p>`;
+const max=Math.max(...months.map(r=>r.rate),1)*1.04;
+const footerLabel=label=>'<span class="periodStart">'+yearName(year)+'</span><span class="periodDivider"> · </span>'+label;
+$('months').innerHTML=`<div class="rangeHeading"><h2>${t(year+' වැනි වසරේ මාසික ගෙවීම්','Monthly payments in Year '+year)}</h2><span class="rangeBadge">${monthLabel(year)}</span></div>
+<small>${t('“ඉවත් වූ” යටතේ මාසයේ ඉවත් වූ සමාගම් ගණන පෙන්වයි. “සක්‍රීය” යටතේ අලුත් සමාගම් ද ඇතුළුව මාසය අවසානයේ සමාගම් ගණන පෙන්වයි.','“Left” shows cancellations that month. “Active” includes new customers still on the plan at month-end.')} <span class="hideSmall"><i class="legend"></i>${t('මාසික සාමාන්‍යය','Monthly average')}</span></small>
+<table><thead><tr><th scope="col">${t('මාසය','Month')}</th><th scope="col">${t('ඉවත් වූ','Left')}</th><th scope="col">${t('සක්‍රීය','Active')}</th><th scope="col">${t('ඔබට ලැබෙන මුදල (රු.)','Your payment (LKR)')}</th><th scope="col">${t('යෙදූ මුදලෙන් %','% of investment')}</th></tr></thead>
+<tbody>${months.map(r=>`<tr><td>${r.m}</td><td>${r.cancelled}</td><td>${r.count}</td><td>${fmt(r.paid,2)}</td><td><div class="bar"><span class="track"><span class="fill" style="width:${r.rate/max*100}%"></span><span class="mark" style="left:${rate/max*100}%"></span></span><span class="num">${pct(r.rate)}</span></div></td></tr>`).join('')}</tbody><tfoot><tr class="average-row"><th scope="row" colspan="3">${footerLabel(t('මාසික සාමාන්‍යය','Monthly average'))}</th><td>${fmt(average,2)}</td><td>${pct(rate)}</td></tr>
+<tr class="annual-row"><th scope="row" colspan="3">${footerLabel(t('වාර්ෂික එකතුව','Yearly total'))}</th><td>${fmt(sum,2)}</td><td>${pct(annual)}</td></tr></tfoot></table>
+<small style="margin-top:10px">${t(`මාස ${first} සිට ${last} දක්වා ගෙවීම් එකතු කළ විට වාර්ෂික එකතුව ලැබෙනවා. එය 12න් බෙදුවාම මාසික සාමාන්‍යය ලැබෙනවා.`,`The yearly total adds the payments for months ${first} to ${last}. Divide by 12 for the monthly average, including months with no payment.`)}</small>`;
+const digits=v=>{let last=Math.round(Math.abs(v)*1000000),d=6;while(d>2&&last%10===0){last/=10;d--}return d};
+const formula=(name,explanation)=>name+'<small>'+explanation+'</small>';
+const r=rows[month-1],line=(name,val,cls='',exact=cls!=='grand')=>'<div class="row '+cls+'"><span>'+name+'</span><b>'+fmt(val,exact?digits(val):2)+'</b></div>';
+$('explain').innerHTML=month<4?t(`${month} වැනි මාසයේ සංවර්ධන ගාස්තු වාරිකය ${money(r.draw,2)}යි. මාසය අවසන් වන විට ගෙවා ඇති මුළු ගාස්තුව ${money(2000000-r.cash,2)}යි. මේ මාසයේ පාරිභෝගික ආදායම සහ ආයෝජකයාට ගෙවන ලාභය රු. 0යි.`,`The month ${month} development fee instalment is ${money(r.draw,2)}. Total paid to the developer by month-end is ${money(2000000-r.cash,2)}. Customer revenue and investor profit payments are zero this month.`):`
+<p class="flow">${t(`මාසය මුල ${r.opening} − ඉවත් වූ ${r.cancelled} + අලුත් ${r.won} = මාසය අග ${r.count}`,`${r.opening} at the start − ${r.cancelled} cancellations + ${r.won} new = ${r.count} active at month-end`)}</p>
+<small>${t('සියලු මුදල් රුපියල්වලින්. සතයකට අඩු කොටස් ඇතිවිට ගණනය පැහැදිලි කිරීමට දශම ස්ථාන වැඩියෙන් පෙන්වනවා.','Amounts in LKR. Intermediate figures keep fractions of a cent.')}</small>
+${line(t('එක් වරක් ලැබෙන සැකසුම් ගාස්තු','One-time setup fees'),r.setup)}
+${line(t('මාසික ගාස්තු','Monthly subscriptions'),r.subs)}
+${line(t('සැකසුම් ගාස්තුවෙන් අලෙවිකරණයට','Marketing on setup fees')+' ('+rateLabel(state.setupMarketingRate)+')',-r.setupMarketing)}
+${line(t('මාසික ගාස්තුවෙන් අලෙවිකරණයට','Marketing on subscriptions')+' ('+rateLabel(state.monthlyMarketingRate)+')',-r.subscriptionMarketing)}
+${line(formula(t('නව සමාගම් සඳහා සැකසුම් වියදම','Setup costs'),r.won+' × '+costLabel(state.setupCost)),-r.onboard)}
+${line(formula(t('මාසික සේවා වියදම','Monthly service costs'),r.count+' × '+costLabel(state.serviceCost)),-r.service)}
+${line(t('පොදු වියදම් ගෙවීමට පෙර ඉතිරිය','Amount left before shared costs'),r.left,'result')}
+${line(formula(t('ස්ථාවර මෙහෙයුම් වියදම','Fixed operating costs'),costLabel(state.fixedCost)+' + '+r.blocks+' × '+costLabel(state.blockCost)),-r.fixed)}
+${line(t('මෙහෙයුම් ලාභය හෝ පාඩුව','Operating profit or loss'),r.profit,'result')}
+${line(t('අනපේක්ෂිත වියදම් හා බදු සඳහා වෙන් කරන 20%','20% set aside for tax and unexpected costs') , -r.reserve,'',true)}
+${line(t('පෙර පාඩු පියවීමට ගත් මුදල','Prior losses covered') , -r.used,'',true)}
+${line(t('ඉතිරි මුදලෙන් ව්‍යාපෘතියට තබන 15%','15% of the balance kept for the project') , -r.retained,'',true)}
+${line(t('බෙදීමට ඇති ලාභය','Profit available to share'),r.pool,'result',true)}
+${line(t(month+' වැනි මාසයට පමණක් ඔබට ලැබෙන මුදල','Your payment for month '+month+' alone')+' ('+pct(share*100)+')',r.paid,'grand')}
+<small style="margin-bottom:12px">${t('මේ මාසයේ ගෙවීම ඔබේ ආයෝජනයෙන් '+pct(r.rate)+'ක්. තෝරාගත් වසරේ මාසික සාමාන්‍යය '+pct(rate)+'ක් සහ වාර්ෂික එකතුව '+pct(annual)+'ක්.','This month’s payment is '+pct(r.rate)+' of your investment. The monthly average for Year '+year+' is '+pct(rate)+', and the full year totals '+pct(annual)+'.')}</small>
+<small>${t('මේ ගෙවීම ලැබෙන ආකාරය','Your payment by source')}</small>
+${line(t('සැකසුම් ගාස්තුවලින්','From setup fees'),r.fromSetup)}
+${line(t('මාසික ගාස්තුවලින්','From subscriptions'),r.fromSubs)}
+<small style="margin-top:8px">${t('සෑම වියදමක්ම මුළු ලාභය අඩු කරයි. එක් එක් ගාස්තුවට අදාළ වියදම් අඩු කළ පසු ඉතිරි වන ධන අගයන් අනුව ගෙවීම බෙදා පෙන්වයි.','Both sources count towards total profit, including any losses. The split above uses only positive amounts left after each fee’s own costs.')}</small>
+<small style="margin-top:8px">${t('20% යනු සැලසුමට ගත් අගයක් පමණයි. වියදම් හා පෙර පාඩු පියවා ඉතිරියක් නැත්නම් ගෙවීමක් නැහැ. අගයන් පෙන්වන්නේ වට කරලා.','The 20% is a planning allowance. If costs and earlier losses leave no profit, the payment is zero. Displayed values are rounded.')}</small>`;
+}
+$('lang').onclick=()=>{
+ const raw=['amt','churn','setupFee','monthlyFee',...costKeys].map(id=>[id,$(id).value]);
+ en=!en;build();for(const [id,v] of raw)$(id).value=v;update();
+};build();
+</script>
+</body>
+</html>
